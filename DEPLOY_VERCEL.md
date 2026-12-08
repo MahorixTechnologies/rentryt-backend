@@ -79,8 +79,19 @@ To enable R2 on Vercel (or any host):
 
 1. Create an R2 bucket and an API token with **Object Read & Write**.
 2. Enable public access or a custom domain; that origin is `R2_PUBLIC_BASE_URL`.
-3. Set bucket CORS so browsers can `PUT` and `HEAD` from the web origin
-   (`*` or the app origin for mobile).
+3. Set bucket CORS so browsers can `PUT` from the web origin (`*` or the
+   app origin for mobile). Allow the `Content-Type` header and expose
+   `ETag`, matching the [R2 presign example](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/):
+
+   ```json
+   [{
+     "AllowedOrigins": ["https://your-frontend.example.com"],
+     "AllowedMethods": ["PUT"],
+     "AllowedHeaders": ["Content-Type"],
+     "ExposeHeaders": ["ETag"],
+     "MaxAgeSeconds": 3600
+   }]
+   ```
 4. Add a lifecycle rule: abort incomplete multipart uploads after 1 day.
 5. Set `STORAGE_PROVIDER=r2` plus `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
    `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and `R2_PUBLIC_BASE_URL`. Missing

@@ -236,7 +236,7 @@ The module must be imported in `app.module.ts`.
 
 `STORAGE_PROVIDER=local \| r2 \| vercel-blob` (default `local`). R2 is the documented cloud path: clients PUT directly to the presigned URL. Local and vercel-blob reuse `PUT /storage/local/:key`. Listing create/update calls `syncListingImages` — matching owned URLs become `ATTACHED`; dropped listing URLs are deleted. Archiving a listing does **not** delete objects.
 
-R2 bucket CORS must allow `PUT` and `HEAD` from the web origin (`*` or the app origin for mobile). Add a lifecycle rule to abort incomplete multipart uploads after 1 day.
+The R2 client uses `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com` with region `auto`, and only `PutObject`, `HeadObject`, and `DeleteObject` (all implemented on R2's S3 API). Checksum calculation is `WHEN_REQUIRED` because the AWS SDK's default CRC32 full-object checksum is not implemented for single-part `PutObject`. Bucket CORS must allow `PUT` with the `Content-Type` header and should expose `ETag`. Add a lifecycle rule to abort incomplete multipart uploads after 1 day.
 
 ### 6.4 Bookings
 

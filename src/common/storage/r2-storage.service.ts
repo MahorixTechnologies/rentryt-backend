@@ -47,12 +47,22 @@ export class R2StorageService implements StorageService {
     const accountId = requiredEnv('R2_ACCOUNT_ID');
     this.bucket = requiredEnv('R2_BUCKET');
     this.client = new S3Client({
+      // R2's S3 API region is `auto`. The endpoint is the account-scoped
+      // S3 compatibility host, not the public r2.dev URL.
+      // https://developers.cloudflare.com/r2/api/s3/api/
       region: 'auto',
       endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
       credentials: {
         accessKeyId: requiredEnv('R2_ACCESS_KEY_ID'),
         secretAccessKey: requiredEnv('R2_SECRET_ACCESS_KEY'),
       },
+      // SDK 3.729+ sends CRC32 as a full-object checksum on PutObject.
+      // R2 only implements CRC32 as a composite (multipart) checksum, so
+      // the default header is rejected. Checksums stay off unless an
+      // operation requires them. PutObject, HeadObject, and DeleteObject
+      // do not.
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
     });
   }
 
